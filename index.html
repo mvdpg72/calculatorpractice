@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order of Operations Worksheet Checker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX CSS for beautiful math -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <!-- KaTeX JS -->
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <!-- Canvas Confetti for celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- FontAwesome for cute status icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom smooth focus and transition effects */
+        .transition-all-300 {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- TOP HEADER / BANNER -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md shadow-indigo-100 flex items-center justify-center">
+                    <i class="fa-solid fa-calculator text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Order of Operations</h1>
+                    <p class="text-xs font-medium text-indigo-600">Mometrix Test Preparation Companion</p>
+                </div>
+            </div>
+            
+            <!-- Controls & Audio Sync -->
+            <div class="flex items-center gap-3">
+                <!-- Sound Toggle -->
+                <button id="sound-toggle" onclick="toggleSound()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all-300" title="Toggle Sound FX">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-indigo-600"></i>
+                    <span>Sound On</span>
+                </button>
+                <!-- Reset Button -->
+                <button onclick="confirmReset()" class="flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 px-3.5 py-2 rounded-xl text-sm font-semibold border border-rose-200 transition-all-300">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Reset Board</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <!-- SCOREBOARD DASHBOARD -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Overall Progress Widget -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-3">
+                    <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider">Overall Progress</span>
+                    <span class="bg-indigo-50 text-indigo-700 text-xs px-2.5 py-1 rounded-full font-bold" id="completion-badge">0/20 Solved</span>
+                </div>
+                <div class="flex items-baseline gap-2 my-2">
+                    <span class="text-4xl font-extrabold text-slate-900" id="completion-percentage">0%</span>
+                    <span class="text-sm text-slate-400 font-medium">completed</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-3 mt-3 overflow-hidden">
+                    <div id="overall-progress-bar" class="bg-gradient-to-r from-indigo-500 to-indigo-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Page 1 Status Card -->
+            <div onclick="switchTab('page1')" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm cursor-pointer hover:border-indigo-300 hover:shadow-md transition-all-300 flex flex-col justify-between group relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full translate-x-8 -translate-y-8 group-hover:scale-110 transition-transform duration-300 z-0"></div>
+                <div class="relative z-10 flex flex-col h-full justify-between">
+                    <div class="flex justify-between items-start">
+                        <span class="text-sm font-bold text-blue-700 uppercase tracking-wide">Page 1</span>
+                        <i class="fa-solid fa-bolt text-blue-500 group-hover:animate-bounce"></i>
+                    </div>
+                    <div class="my-3">
+                        <h3 class="font-bold text-slate-800 text-lg">Calculator Practice</h3>
+                        <p class="text-slate-400 text-xs mt-1">Foundational sequence of operations</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
+                        <span class="text-xs font-semibold text-slate-500">Correct answers:</span>
+                        <span class="text-sm font-bold text-blue-600" id="page1-score">0 / 10</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 2 Status Card -->
+            <div onclick="switchTab('page2')" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm cursor-pointer hover:border-purple-300 hover:shadow-md transition-all-300 flex flex-col justify-between group relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-purple-50 rounded-full translate-x-8 -translate-y-8 group-hover:scale-110 transition-transform duration-300 z-0"></div>
+                <div class="relative z-10 flex flex-col h-full justify-between">
+                    <div class="flex justify-between items-start">
+                        <span class="text-sm font-bold text-purple-700 uppercase tracking-wide">Page 2</span>
+                        <i class="fa-solid fa-fire text-purple-500 group-hover:animate-bounce"></i>
+                    </div>
+                    <div class="my-3">
+                        <h3 class="font-bold text-slate-800 text-lg">Advanced Level</h3>
+                        <p class="text-slate-400 text-xs mt-1">Deep brackets, nested bounds, powers</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
+                        <span class="text-xs font-semibold text-slate-500">Correct answers:</span>
+                        <span class="text-sm font-bold text-purple-600" id="page2-score">0 / 10</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WORKSHEETS CONTAINER WITH TAB SYSTEM -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Tabs Navigator -->
+            <div class="flex border-b border-slate-200 bg-slate-50/50 p-2 gap-2">
+                <button id="tab-btn-page1" onclick="switchTab('page1')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-bold transition-all-300">
+                    <i class="fa-solid fa-circle-check text-base"></i>
+                    <span>Page 1: Calculator Practice</span>
+                </button>
+                <button id="tab-btn-page2" onclick="switchTab('page2')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-bold transition-all-300">
+                    <i class="fa-solid fa-circle-nodes text-base"></i>
+                    <span>Page 2: Advanced Practice</span>
+                </button>
+            </div>
+
+            <!-- TAB 1 CONTENT -->
+            <div id="tab-content-page1" class="hidden transition-opacity duration-300">
+                <div class="p-6 border-b border-slate-100 bg-blue-50/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Page 1 — Calculator Practice</h2>
+                        <p class="text-sm text-slate-500">Follow standard order: Parentheses, Exponents, Multiplication & Division (left to right), Addition & Subtraction (left to right).</p>
+                    </div>
+                    <div class="bg-blue-100 text-blue-800 px-3.5 py-1.5 rounded-xl font-semibold text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-award"></i> Goal: Solve all 10 problems!
+                    </div>
+                </div>
+
+                <!-- SpreadSheet Matrix View -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[600px]">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-4 px-6 w-20 text-center">No.</th>
+                                <th class="py-4 px-6 w-[50%]">Equation / Mathematical Expression</th>
+                                <th class="py-4 px-6 w-48 text-center">Your Answer Input</th>
+                                <th class="py-4 px-6 text-center">Status & Message</th>
+                            </tr>
+                        </thead>
+                        <tbody id="page1-table-body" class="divide-y divide-slate-100">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 2 CONTENT -->
+            <div id="tab-content-page2" class="hidden transition-opacity duration-300">
+                <div class="p-6 border-b border-slate-100 bg-purple-50/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Page 2 — Advanced level</h2>
+                        <p class="text-sm text-slate-500">Challenge yourself with bracketed layers $[~]$, nested operations, and higher exponents.</p>
+                    </div>
+                    <div class="bg-purple-100 text-purple-800 px-3.5 py-1.5 rounded-xl font-semibold text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-trophy"></i> Ready for brackets!
+                    </div>
+                </div>
+
+                <!-- SpreadSheet Matrix View -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[600px]">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-4 px-6 w-20 text-center">No.</th>
+                                <th class="py-4 px-6 w-[50%]">Equation / Mathematical Expression</th>
+                                <th class="py-4 px-6 w-48 text-center">Your Answer Input</th>
+                                <th class="py-4 px-6 text-center">Status & Message</th>
+                            </tr>
+                        </thead>
+                        <tbody id="page2-table-body" class="divide-y divide-slate-100">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- GENERAL RESET CONFIRM MODAL -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-200 transform scale-95 opacity-0 transition-all duration-300" id="reset-modal-container">
+            <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Reset All Answers?</h3>
+            <p class="text-slate-500 text-sm mb-6">This will clear your entries and metrics for all problems across both pages.</p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-2xl text-sm font-semibold transition-all-300">
+                    Cancel
+                </button>
+                <button onclick="performReset()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-2xl text-sm font-semibold transition-all-300">
+                    Reset Board
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-400 mt-auto">
+        <p class="font-medium">&copy; 2026 Order of Operations Companion. Built for Mometrix Test Preparation.</p>
+    </footer>
+
+    <!-- LOGIC SCRIPTS -->
+    <script>
+        // Core Web Audio Synthesizer configuration for audio notifications
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playDingSound() {
+            if (!soundEnabled) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                osc.type = "sine";
+                
+                // Arpeggio frequency trigger for cheerful double chime
+                const now = audioCtx.currentTime;
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1, 0.15); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2, 0.25); // G5
+                
+                gainNode.gain.setValueAtTime(0, now);
+                gainNode.gain.linearRampToValueAtTime(0.15, now + 0.05);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.52);
+            } catch (e) {
+                console.log("Audio not allowed yet: " + e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            const icon = document.getElementById('sound-icon');
+            const span = btn.querySelector('span');
+
+            if (soundEnabled) {
+                icon.className = "fa-solid fa-volume-high text-indigo-600";
+                span.innerText = "Sound On";
+                btn.className = "flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all-300";
+                playDingSound();
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-slate-400";
+                span.innerText = "Sound Muted";
+                btn.className = "flex items-center gap-2 bg-slate-200 hover:bg-slate-300 text-slate-500 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all-300";
+            }
+        }
+
+        // Data Definition for all 20 questions with LaTeX mapping
+        const worksheetsData = {
+            page1: [
+                {
+                    id: 1,
+                    raw: "(25 + 5) \\times 3 - 13",
+                    latex: "(25+5)\\times3-13",
+                    answer: 77
+                },
+                {
+                    id: 2,
+                    raw: "[12 - (-4)] + 4^2",
+                    latex: "[12-(-4)]+4^{2}",
+                    answer: 32
+                },
+                {
+                    id: 3,
+                    raw: "100 + 42 \\div 6",
+                    latex: "100+42\\div6",
+                    answer: 107
+                },
+                {
+                    id: 4,
+                    raw: "120 \\div (7 \\times 7 - 3^2)",
+                    latex: "120\\div(7\\times7-3^{2})",
+                    answer: 3
+                },
+                {
+                    id: 5,
+                    raw: "7(-7) + (36 \\div 9)",
+                    latex: "7(-7)+(36\\div9)",
+                    answer: -45
+                },
+                {
+                    id: 6,
+                    raw: "-8 + (-7) - 15",
+                    latex: "-8+(-7)-15",
+                    answer: -30
+                },
+                {
+                    id: 7,
+                    raw: "25 + 35 \\div (-7)",
+                    latex: "25+35\\div(-7)",
+                    answer: 20
+                },
+                {
+                    id: 8,
+                    raw: "(99 \\div 11) \\times 3",
+                    latex: "(99\\div11)\\times3",
+                    answer: 27
+                },
+                {
+                    id: 9,
+                    raw: "(-2)^3 - 12 + 4",
+                    latex: "(-2)^{3}-12+4",
+                    answer: -16
+                },
+                {
+                    id: 10,
+                    raw: "75 \\div (20 + 12 - 7)",
+                    latex: "75\\div(20+12-7)",
+                    answer: 3
+                }
+            ],
+            page2: [
+                {
+                    id: 1,
+                    raw: "[(15 + 5) + (26 - 6)^2] + 3^2",
+                    latex: "[(15+5)+(26-6)^{2}]+3^{2}",
+                    answer: 429
+                },
+                {
+                    id: 2,
+                    raw: "6(2 + 18 - 9) + (3 \\times 4)^2",
+                    latex: "6(2+18-9)+(3\\times4)^{2}",
+                    answer: 210
+                },
+                {
+                    id: 3,
+                    raw: "5 + [3 \\times (35 \\div 7)]",
+                    latex: "5+[3\\times(35\\div7)]",
+                    answer: 20
+                },
+                {
+                    id: 4,
+                    raw: "[(3 + 2)^2 + (10 + 1)] + 2^3",
+                    latex: "[(3+2)^{2}+(10+1)]+2^{3}",
+                    answer: 44
+                },
+                {
+                    id: 5,
+                    raw: "8(5^2 + 15) - (7 + 13)",
+                    latex: "8(5^{2}+15)-(7+13)",
+                    answer: 300
+                },
+                {
+                    id: 6,
+                    raw: "(6 \\times 7) + 26 + 1^2 - 5",
+                    latex: "(6\\times7)+26+1^{2}-5",
+                    answer: 64
+                },
+                {
+                    id: 7,
+                    raw: "[-12 \\div (-4)] \\times [144 \\div (15 - 3)]",
+                    latex: "[-12\\div(-4)]\\times[144\\div(15-3)]",
+                    answer: 36
+                },
+                {
+                    id: 8,
+                    raw: "15 \\div 5 + (36 \\div 12)^2 - 4",
+                    latex: "15\\div5+(36\\div12)^{2}-4",
+                    answer: 8
+                },
+                {
+                    id: 9,
+                    raw: "3[(9 + 14) - (81 \\div 9)]",
+                    latex: "3[(9+14)-(81\\div9)]",
+                    answer: 42
+                },
+                {
+                    id: 10,
+                    raw: "[(9 \\times 4) \\div 12] + 5 - 4^2",
+                    latex: "[(9\\times4)\\div12]+5-4^{2}",
+                    answer: -8
+                }
+            ]
+        };
+
+        // UI State Variables
+        let activeTab = 'page1';
+        let studentAnswers = {
+            page1: {},
+            page2: {}
+        };
+
+        // Cache state into local storage where possible
+        function loadState() {
+            const saved = localStorage.getItem('mometrix_order_ops_answers');
+            if (saved) {
+                studentAnswers = JSON.parse(saved);
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('mometrix_order_ops_answers', JSON.stringify(studentAnswers));
+        }
+
+        // Render functions
+        function renderTables() {
+            ['page1', 'page2'].forEach(page => {
+                const tbody = document.getElementById(`${page}-table-body`);
+                tbody.innerHTML = '';
+
+                worksheetsData[page].forEach((prob, index) => {
+                    const savedAns = studentAnswers[page][prob.id] !== undefined ? studentAnswers[page][prob.id] : '';
+                    
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50/50 transition-all duration-150";
+                    tr.id = `row-${page}-${prob.id}`;
+
+                    // Setup logic conditions for state styles
+                    let statusHtml = `
+                        <div class="flex items-center justify-center gap-2 text-slate-400 text-sm">
+                            <i class="fa-regular fa-comment"></i>
+                            <span>Waiting for answer...</span>
+                        </div>
+                    `;
+                    let statusClass = "bg-white";
+
+                    if (savedAns !== '') {
+                        const numericAns = Number(savedAns);
+                        if (numericAns === prob.answer) {
+                            statusHtml = `
+                                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 shadow-sm animate-fade-in-down">
+                                    <i class="fa-solid fa-circle-check text-sm text-emerald-600"></i>
+                                    <span>Correct! Excellent.</span>
+                                </div>
+                            `;
+                            statusClass = "bg-emerald-50/10";
+                        } else {
+                            statusHtml = `
+                                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-100 shadow-sm animate-pulse">
+                                    <i class="fa-solid fa-circle-xmark text-sm text-amber-600"></i>
+                                    <span>Try again!</span>
+                                </div>
+                            `;
+                            statusClass = "bg-amber-50/10";
+                        }
+                    }
+
+                    tr.className += ` ${statusClass}`;
+
+                    tr.innerHTML = `
+                        <td class="py-5 px-6 font-extrabold text-slate-400 text-center text-sm border-r border-slate-100">
+                            #${prob.id}
+                        </td>
+                        <td class="py-5 px-6 font-medium text-slate-900 border-r border-slate-100">
+                            <div class="math-expr text-lg tracking-wide py-1 font-semibold" id="expr-${page}-${prob.id}">
+                                $${prob.latex}$
+                            </div>
+                        </td>
+                        <td class="py-5 px-6 text-center border-r border-slate-100">
+                            <input 
+                                type="number" 
+                                id="input-${page}-${prob.id}" 
+                                value="${savedAns}"
+                                oninput="handleAnswerInput('${page}', ${prob.id}, this.value)"
+                                placeholder="?" 
+                                class="w-24 sm:w-28 text-center text-lg font-bold bg-white focus:bg-indigo-50 border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-2.5 py-2.5 outline-none transition-all-300 focus:ring-4 focus:ring-indigo-100"
+                            />
+                        </td>
+                        <td class="py-5 px-6 text-center" id="status-${page}-${prob.id}">
+                            ${statusHtml}
+                        </td>
+                    `;
+
+                    tbody.appendChild(tr);
+
+                    // Render KaTeX dynamically
+                    const targetExpr = document.getElementById(`expr-${page}-${prob.id}`);
+                    try {
+                        window.katex.render(prob.latex, targetExpr, {
+                            throwOnError: false
+                        });
+                    } catch (e) {
+                        console.error("KaTeX failed: ", e);
+                    }
+                });
+            });
+        }
+
+        // Active State tracking on inputs
+        function handleAnswerInput(page, id, val) {
+            if (val === '') {
+                delete studentAnswers[page][id];
+                saveState();
+                updateRowUI(page, id);
+                updateGeneralScores();
+                return;
+            }
+
+            studentAnswers[page][id] = Number(val);
+            saveState();
+
+            // Handle instantaneous score updating
+            updateRowUI(page, id, true); // True triggers audio feedback
+            updateGeneralScores();
+        }
+
+        function updateRowUI(page, id, checkSound = false) {
+            const row = document.getElementById(`row-${page}-${id}`);
+            const statusCell = document.getElementById(`status-${page}-${id}`);
+            const prob = worksheetsData[page].find(p => p.id === id);
+            const userAns = studentAnswers[page][id];
+
+            if (userAns === undefined || isNaN(userAns)) {
+                // Clear state
+                row.className = "hover:bg-slate-50/50 transition-all duration-150 bg-white";
+                statusCell.innerHTML = `
+                    <div class="flex items-center justify-center gap-2 text-slate-400 text-sm">
+                        <i class="fa-regular fa-comment"></i>
+                        <span>Waiting for answer...</span>
+                    </div>
+                `;
+                return;
+            }
+
+            if (userAns === prob.answer) {
+                row.className = "hover:bg-slate-50/50 transition-all duration-150 bg-emerald-50/10";
+                statusCell.innerHTML = `
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 shadow-sm">
+                        <i class="fa-solid fa-circle-check text-sm text-emerald-600"></i>
+                        <span>Correct! Excellent.</span>
+                    </div>
+                `;
+                if (checkSound) playDingSound();
+            } else {
+                row.className = "hover:bg-slate-50/50 transition-all duration-150 bg-amber-50/10";
+                statusCell.innerHTML = `
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-100 shadow-sm animate-pulse">
+                        <i class="fa-solid fa-circle-xmark text-sm text-amber-600"></i>
+                        <span>Try again!</span>
+                    </div>
+                `;
+                // Incorrect sound is disabled on purpose for educational friendliness.
+            }
+        }
+
+        // Switch Tabs Controller
+        function switchTab(target) {
+            activeTab = target;
+            const tab1Btn = document.getElementById('tab-btn-page1');
+            const tab2Btn = document.getElementById('tab-btn-page2');
+            const content1 = document.getElementById('tab-content-page1');
+            const content2 = document.getElementById('tab-content-page2');
+
+            if (target === 'page1') {
+                tab1Btn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-bold bg-white text-blue-700 shadow-sm border border-slate-200 transition-all-300";
+                tab2Btn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-bold text-slate-500 hover:text-slate-800 transition-all-300";
+                
+                content1.classList.remove('hidden');
+                content2.classList.add('hidden');
+            } else {
+                tab2Btn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-bold bg-white text-purple-700 shadow-sm border border-slate-200 transition-all-300";
+                tab1Btn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-bold text-slate-500 hover:text-slate-800 transition-all-300";
+                
+                content2.classList.remove('hidden');
+                content1.classList.add('hidden');
+            }
+        }
+
+        // Live stats counting
+        let page1PerfectCelebrated = false;
+        let page2PerfectCelebrated = false;
+
+        function updateGeneralScores() {
+            let correctOverall = 0;
+            
+            // Calculate Page 1
+            let page1Correct = 0;
+            worksheetsData.page1.forEach(prob => {
+                if (studentAnswers.page1[prob.id] === prob.answer) {
+                    page1Correct++;
+                    correctOverall++;
+                }
+            });
+            document.getElementById('page1-score').innerText = `${page1Correct} / 10`;
+
+            // Calculate Page 2
+            let page2Correct = 0;
+            worksheetsData.page2.forEach(prob => {
+                if (studentAnswers.page2[prob.id] === prob.answer) {
+                    page2Correct++;
+                    correctOverall++;
+                }
+            });
+            document.getElementById('page2-score').innerText = `${page2Correct} / 10`;
+
+            // Update Progress Bar & Percentage
+            const totalProblems = 20;
+            const progressPct = Math.round((correctOverall / totalProblems) * 100);
+            
+            document.getElementById('completion-badge').innerText = `${correctOverall}/${totalProblems} Solved`;
+            document.getElementById('completion-percentage').innerText = `${progressPct}%`;
+            document.getElementById('overall-progress-bar').style.width = `${progressPct}%`;
+
+            // Trigger Confetti Celebrations on Completing pages!
+            if (page1Correct === 10 && !page1PerfectCelebrated) {
+                triggerConfetti("Page 1 Complete!");
+                page1PerfectCelebrated = true;
+            } else if (page1Correct < 10) {
+                page1PerfectCelebrated = false;
+            }
+
+            if (page2Correct === 10 && !page2PerfectCelebrated) {
+                triggerConfetti("Page 2 Complete!");
+                page2PerfectCelebrated = true;
+            } else if (page2Correct < 10) {
+                page2PerfectCelebrated = false;
+            }
+        }
+
+        // Canvas Confetti wrapper
+        function triggerConfetti(label) {
+            const duration = 3 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                window.confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#4f46e5', '#3b82f6', '#10b981', '#f59e0b']
+                });
+                window.confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#4f46e5', '#3b82f6', '#10b981', '#f59e0b']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // Reset Board Controls
+        function confirmReset() {
+            const modal = document.getElementById('reset-modal');
+            const container = document.getElementById('reset-modal-container');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                container.classList.remove('scale-95', 'opacity-0');
+                container.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            const container = document.getElementById('reset-modal-container');
+            container.classList.remove('scale-100', 'opacity-100');
+            container.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 250);
+        }
+
+        function performReset() {
+            studentAnswers = { page1: {}, page2: {} };
+            saveState();
+            renderTables();
+            updateGeneralScores();
+            closeResetModal();
+            playDingSound();
+        }
+
+        // Initialize App on mount
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderTables();
+            updateGeneralScores();
+            switchTab('page1');
+        });
+    </script>
+</body>
+</html>
